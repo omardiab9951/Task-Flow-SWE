@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}All Tasks | TaskFlow{% endblock %}
+
+{% block content %}
+{#
+Variable the backend passes to this page:
+tasks : a list of task objects (id, title, description, category, priority,
+status, deadline, created_at, is_overdue), as in the API contract Section 4.4.
+An empty list shows the empty state.
+#}
+
+<div class="page-header">
+  <h1>All Tasks</h1>
+  <button type="button" class="btn btn-primary" data-action="add-task">+ Add New Task</button>
+</div>
+
+{# The filter bar, search box, and sort control are added here in Sprint 3 #}
+
+{% if tasks %}
+<ul class="task-list">
+  {% for task in tasks %}
+  {% include "partials/_task_row.html" %}
+  {% endfor %}
+</ul>
+{% else %}
+{# Empty state #}
+<div class="card empty-state">
+  <p class="empty-title">No tasks yet</p>
+  <p class="empty-text">Add your first task to get started.</p>
+  <button type="button" class="btn btn-primary" data-action="add-task">Add New Task</button>
+</div>
+{% endif %}
+
+{# Add / Edit form and delete confirmation #}
+{% include "partials/_task_modal.html" %}
+{% endblock %}
+
+{% block scripts %}
+{# api.js must load before tasks.js #}
+<script src="{{ url_for('static', filename='js/api.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+{% endblock %}

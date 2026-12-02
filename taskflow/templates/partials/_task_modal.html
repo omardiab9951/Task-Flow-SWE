@@ -1,0 +1,106 @@
+{#
+_task_modal.html - the one reusable task form (Add / Edit) and the delete confirmation.
+Include it once on any page that creates, edits, or deletes tasks:
+{% include "partials/_task_modal.html" %}
+Also load api.js and tasks.js on that page (see tasks.html).
+
+Open it with buttons that have these attributes (handled by tasks.js):
+data-action="add-task"
+data-action="edit-task" data-task-id="<id>"
+  data-action="delete-task" data-task-id="<id>" data-task-title="<title>"
+      data-action="complete-task" data-task-id="<id>"
+        #}
+
+        {# ---------- Add / Edit task form ---------- #}
+        <dialog id="task-modal" class="modal" aria-labelledby="task-modal-title">
+          <form id="task-form" method="dialog" class="modal-content">
+
+            {# Hidden fields: CSRF token (every form that changes data has one) and the id of the task being edited #}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" id="task-id" value="">
+
+            <div class="modal-header">
+              <h2 id="task-modal-title">Add New Task</h2>
+              <button type="button" class="icon-btn" data-close aria-label="Close">&times;</button>
+            </div>
+
+            {# General error from the server (filled by tasks.js) #}
+            <div class="alert alert-error" id="task-form-error" role="alert" hidden></div>
+
+            <div class="form-group">
+              <label for="task-title">Title *</label>
+              <input type="text" id="task-title" name="title" maxlength="100" required>
+              <p class="field-error" data-error-for="title" hidden></p>
+            </div>
+
+            <div class="form-group">
+              <label for="task-category">Category *</label>
+              <select id="task-category" name="category" required>
+                <option value="">Select a category</option>
+                <option value="Study">Study</option>
+                <option value="Personal">Personal</option>
+                <option value="Work">Work</option>
+              </select>
+              <p class="field-error" data-error-for="category" hidden></p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="task-deadline-date">Deadline date *</label>
+                <input type="date" id="task-deadline-date" name="deadline_date" required>
+                <p class="field-error" data-error-for="deadline_date" hidden></p>
+              </div>
+              <div class="form-group">
+                <label for="task-deadline-time">Time (optional)</label>
+                <input type="time" id="task-deadline-time" name="deadline_time">
+                <p class="field-error" data-error-for="deadline_time" hidden></p>
+              </div>
+            </div>
+            <p class="form-hint form-hint-tight">Egypt time. If you leave the time empty, 23:59 is used.</p>
+
+            <div class="form-group">
+              <label for="task-description">Description (optional)</label>
+              <textarea id="task-description" name="description" rows="3" maxlength="1000"></textarea>
+              <p class="field-error" data-error-for="description" hidden></p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" name="priority">
+                  <option value="Low">Low</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="High">High</option>
+                </select>
+                <p class="field-error" data-error-for="priority" hidden></p>
+              </div>
+              <div class="form-group">
+                <label for="task-status">Status</label>
+                <select id="task-status" name="status">
+                  <option value="Pending" selected>Pending</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Completed">Completed</option>
+                </select>
+                <p class="field-error" data-error-for="status" hidden></p>
+              </div>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+              <button type="submit" class="btn btn-primary" id="task-save">Save Task</button>
+            </div>
+          </form>
+        </dialog>
+
+
+        {# ---------- Delete confirmation (delete always asks first) ---------- #}
+        <dialog id="confirm-dialog" class="modal modal-sm" aria-labelledby="confirm-title">
+          <div class="modal-content">
+            <h2 id="confirm-title">Delete task?</h2>
+            <p id="confirm-text">This cannot be undone.</p>
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" data-close>Cancel</button>
+              <button type="button" class="btn btn-primary" id="confirm-delete">Delete</button>
+            </div>
+          </div>
+        </dialog>

@@ -5,9 +5,9 @@
 
 {% block content %}
 {#
-  Variables the backend may pass to this page (all optional):
-    error : one generic message, for example "Invalid email or password"
-    form  : the values the user typed, for example {"email": "..."}; the password is never sent back
+Variables the backend may pass to this page (all optional):
+error : one generic message, for example "Invalid email or password"
+form : the values the user typed, for example {"email": "..."}; the password is never sent back
 #}
 {% set form = form or {} %}
 
@@ -26,14 +26,13 @@
 
     <div class="form-group">
       <label for="email">Email address</label>
-      <input type="email" id="email" name="email" value="{{ form.get('email', '') }}"
-             required autocomplete="email" autofocus>
+      <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email"
+        autofocus>
     </div>
 
     <div class="form-group">
       <label for="password">Password</label>
-      <input type="password" id="password" name="password"
-             required autocomplete="current-password">
+      <input type="password" id="password" name="password" required autocomplete="current-password">
     </div>
 
     <button type="submit" class="btn btn-primary btn-block">Log in</button>
