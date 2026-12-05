@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Calendar | TaskFlow{% endblock %}
+
+{# Page-specific styles live here so the shared style.css (Member 5) stays untouched #}
+{% block head_extra %}
+<style>
+  .cal-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  @media (max-width: 800px) { .cal-layout { grid-template-columns: minmax(0, 1fr); } }
+
+  .cal-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .75rem; }
+  .cal-header h2 { margin: 0; font-size: 1.15rem; }
+  .cal-nav { display: flex; gap: .4rem; }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .cal-weekday { text-align: center; font-size: .8rem; font-weight: 600; opacity: .7; padding: .25rem 0; }
+
+  .cal-day {
+    position: relative; min-height: 3.2rem; padding: .25rem; border: 1px solid #d9dce3;
+    border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; text-align: left;
+  }
+  .cal-day:hover { border-color: #4f46e5; }
+  .cal-day:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+  .cal-day.today { font-weight: 700; border-color: #4f46e5; }
+  .cal-day.selected { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+  .cal-day.empty { visibility: hidden; border: none; cursor: default; }
+  .cal-count {
+    position: absolute; right: .3rem; bottom: .25rem; min-width: 1.2rem; padding: 0 .3rem;
+    border-radius: 999px; background: #4f46e5; color: #fff; font-size: .7rem; text-align: center;
+  }
+  .cal-day.selected .cal-count { background: #fff; color: #4f46e5; }
+
+  .cal-task-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+  .cal-task-btn {
+    width: 100%; text-align: left; padding: .5rem .6rem; border: 1px solid #d9dce3;
+    border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer;
+  }
+  .cal-task-btn:hover, .cal-task-btn[aria-expanded="true"] { border-color: #4f46e5; }
+  .cal-task-time { font-size: .8rem; opacity: .7; }
+  .cal-details { margin-top: 1rem; }
+  .cal-details dt { font-weight: 600; margin-top: .5rem; }
+  .cal-details dd { margin: 0; overflow-wrap: anywhere; }
+  .cal-status { min-height: 1.2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+{# today: "YYYY-MM-DD" in Cairo time, from calendar.py #}
+<section class="calendar-page" id="calendar-app" data-today="{{ today }}">
+  <h1>Calendar</h1>
+  <p id="cal-status" class="cal-status" role="status" aria-live="polite"></p>
+
+  <div class="cal-layout">
+    <div class="card">
+      <div class="cal-header">
+        <h2 id="cal-title"></h2>
+        <div class="cal-nav">
+          <button type="button" class="btn btn-secondary btn-sm" id="cal-prev" aria-label="Previous month">&larr;</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cal-today">Today</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="cal-next" aria-label="Next month">&rarr;</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <aside class="card" aria-labelledby="cal-day-title">
+      <h2 id="cal-day-title"></h2>
+      <ul class="cal-task-list" id="cal-day-tasks"></ul>
+      <p id="cal-day-empty" hidden>No tasks on this day.</p>
+      <div class="cal-details" id="cal-details" hidden></div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}" defer></script>
+{% endblock %}

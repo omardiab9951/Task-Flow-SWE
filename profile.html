@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | TaskFlow{% endblock %}
+
+{% block content %}
+{#
+  Variables from profile.py:
+    user            : {"name", "email", ...} as saved in the database
+    form            : values shown in the profile form (typed values after an error)
+    profile_error   : one message for the profile form, or None
+    profile_fields  : {"name": "...", "email": "..."} field errors
+    password_error  : one message for the password form, or None
+    password_fields : {"current_password": "...", "new_password": "...", "confirm_password": "..."}
+  Passwords are never sent back to the page.
+#}
+{% set form = form or {} %}
+{% set profile_fields = profile_fields or {} %}
+{% set password_fields = password_fields or {} %}
+
+<section class="profile-page">
+  <h1>Profile</h1>
+  <p class="auth-sub">Signed in as <strong>{{ user.email }}</strong></p>
+
+  {# ---------- Personal information ---------- #}
+  <form class="card" method="POST" action="/profile" novalidate>
+    <h2>Personal information</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% if profile_error %}
+    <div class="alert alert-error" role="alert">{{ profile_error }}</div>
+    {% endif %}
+
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" value="{{ form.get('name', '') }}"
+             maxlength="100" required autocomplete="name">
+      {% if profile_fields.get('name') %}
+      <p class="field-error">{{ profile_fields['name'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email address</label>
+      <input type="email" id="email" name="email" value="{{ form.get('email', '') }}"
+             required autocomplete="email">
+      {% if profile_fields.get('email') %}
+      <p class="field-error">{{ profile_fields['email'] }}</p>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save changes</button>
+  </form>
+
+  {# ---------- Change password ---------- #}
+  <form class="card" method="POST" action="/profile/password" novalidate>
+    <h2>Change password</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    {% if password_error %}
+    <div class="alert alert-error" role="alert">{{ password_error }}</div>
+    {% endif %}
+
+    <div class="form-group">
+      <label for="current_password">Current password</label>
+      <input type="password" id="current_password" name="current_password"
+             required autocomplete="current-password">
+      {% if password_fields.get('current_password') %}
+      <p class="field-error">{{ password_fields['current_password'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="new_password">New password</label>
+      <input type="password" id="new_password" name="new_password"
+             required minlength="8" autocomplete="new-password">
+      <p class="form-hint">At least 8 characters.</p>
+      {% if password_fields.get('new_password') %}
+      <p class="field-error">{{ password_fields['new_password'] }}</p>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="confirm_password">Confirm new password</label>
+      <input type="password" id="confirm_password" name="confirm_password"
+             required minlength="8" autocomplete="new-password">
+      {% if password_fields.get('confirm_password') %}
+      <p class="field-error">{{ password_fields['confirm_password'] }}</p>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Change password</button>
+  </form>
+</section>
+{% endblock %}
