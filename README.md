@@ -1,28 +1,58 @@
-# TaskFlow Demo
+# ✅ TaskFlow
 
-## Run on Windows
+A simple web app to organize your Study, Personal and Work tasks, meet deadlines and track progress.
+
+> Software Engineering course project
+
+## ✨ Features
+
+- 🔐 Register, log in and log out, with private tasks for each user
+- 📊 Dashboard with the 3 nearest upcoming tasks and category cards
+- 📝 Create, edit, complete and delete tasks
+- 🚦 Priorities (Low, Medium, High), statuses and deadlines
+- 🔎 Search by title, filter and sort by deadline
+- 📅 Calendar view
+- 👤 Edit your profile and change your password
+
+## 🛠️ Tech Stack
+
+| Part | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript |
+| Backend | Python, Flask |
+| Database | SQLite |
+| Testing | pytest |
+
+## 🚀 Getting Started (Windows PowerShell)
+
+You need Python 3 installed. Open PowerShell in the project folder, then run:
 
 ```powershell
-cd C:\Users\o3995\Downloads\SWE_SUT_Project\System\TaskFlow_Demo
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-$env:SECRET_KEY = 'replace-with-a-long-random-value'
-python run.py
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:SECRET_KEY = (.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_hex(32))")
+.\.venv\Scripts\python.exe run.py
 ```
 
-Open `http://127.0.0.1:5000/register`. The app initializes SQLite at `instance\taskflow.db`. `SESSION_COOKIE_SECURE` is false for local HTTP development.
+Open http://127.0.0.1:5000 in your browser. Press `Ctrl + C` to stop.
 
-## Verification report
+## 🧪 Run the Tests
 
-- Integrated the Sprint 2 backend, Sprint 2 SQLite schema, frontend templates and assets, and Full-Stack category, calendar, and profile modules. Original branch folders were left untouched.
-- Restored database model operations, retained the original database function signatures, and adapted the HTTP backend to them. Added filtered task queries, calendar range queries, and profile persistence.
-- Implemented dashboard and All Tasks page routes and nonempty dashboard, category, filter, and task card templates. No zero-byte files remain in `taskflow/`.
-- `test_results.txt`: `151 passed in 27.66s` using the project virtual environment and temporary SQLite fixtures.
-- Started `run.py` and checked HTTP content for Register, Login, Dashboard, All Tasks, Category, Calendar, and Profile. Exercised register, login, create, edit, complete, search, calendar lookup, profile update, password change, delete, and logout through HTTP requests against the app's SQLite database.
-- `/` redirects to `/dashboard` for a session and `/login` otherwise.
-- Visually inspected desktop and mobile Chrome screenshots: `dashboard-desktop.png` and `dashboard-mobile.png`. Browser checks confirmed the task modal opens, mobile navigation expands, the checked pages render content, and no JavaScript `error` or unhandled rejection events fire.
-- Polished the Add/Edit Task dialog with a clear heading, helper copy, grouped inputs, backdrop, close control, and sticky mobile actions. Screenshots: `task-modal-desktop.png` and `task-modal-mobile.png`.
-- Existing contract differences retained: calendar accepts `year` and `month`; password change includes `confirm_password`.
+```powershell
+.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe -m pytest
+```
 
-No known failing tests or checked flow failures remain. Not every interactive control was manually clicked in Chrome; task actions were exercised through HTTP and the Add Task and mobile navigation controls were checked in-browser.
+## 📁 Project Structure
+
+```
+taskflow/    Flask routes, HTML templates, CSS and JavaScript
+database/    Database connection, queries and schema
+tests/       Automated tests
+run.py       Starts the app
+config.py    Settings
+```
+
+## 📌 Note
+
+This is a local demo. Some features in the design documents, such as account lockout and activity logs, are not implemented.
