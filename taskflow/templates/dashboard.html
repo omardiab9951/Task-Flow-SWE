@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | TaskFlow{% endblock %}
+{% block content %}
+<section class="dashboard-section">
+  <header class="page-header"><div><h1>Hello, {{ user.name }}</h1><p class="form-hint">Here’s what’s coming up.</p></div><div class="dashboard-actions"><button type="button" class="btn btn-primary" data-action="add-task">Add New Task</button><a class="btn btn-secondary" href="{{ url_for('tasks.tasks_page') }}">Show All Tasks</a></div></header>
+  <section class="dashboard-section"><h2>Upcoming tasks</h2>{% if upcoming %}<ul class="task-list">{% for task in upcoming %}{% include 'partials/_task_row.html' %}{% endfor %}</ul>{% else %}<div class="card empty-state"><p class="empty-title">No upcoming tasks</p><p class="empty-text">Add a task to see your deadlines here.</p></div>{% endif %}</section>
+  <section class="dashboard-section"><h2>Categories</h2><div class="dashboard-categories">{% for category in categories %}{% include 'partials/_category_card.html' %}{% endfor %}</div></section>
+</section>
+{% include 'partials/_task_modal.html' %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static',filename='js/api.js') }}"></script><script src="{{ url_for('static',filename='js/tasks.js') }}"></script>{% endblock %}

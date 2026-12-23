@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}{% if error_code == 500 %}Server error{% else %}Page not found{% endif %} | TaskFlow{% endblock %}
+
+{% block content %}
+{#
+Friendly error page for 404 and 500.
+Variable the backend passes (optional):
+error_code : 404 or 500 (404 is used when it is missing)
+#}
+<section class="card error-card">
+  {% if error_code == 500 %}
+  <p class="error-code">500</p>
+  <h1>Something went wrong</h1>
+  <p class="error-text">The server had a problem. Please try again in a moment.</p>
+  {% else %}
+  <p class="error-code">404</p>
+  <h1>Page not found</h1>
+  <p class="error-text">The page you are looking for does not exist or you cannot open it.</p>
+  {% endif %}
+
+  {# Logged-in users go back to the Dashboard, guests go to Login #}
+  {% if session.get('user_id') %}
+  <a class="btn btn-primary" href="/dashboard">Go to Dashboard</a>
+  {% else %}
+  <a class="btn btn-primary" href="/login">Go to Login</a>
+  {% endif %}
+</section>
+{% endblock %}

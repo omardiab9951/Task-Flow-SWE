@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}{{ category }} Tasks | TaskFlow{% endblock %}
+
+{% block content %}
+{#
+  Variables from categories.py:
+    category : "Study", "Personal", or "Work"
+    tasks    : list of task dicts (id, title, description, category, priority,
+               status, deadline "YYYY-MM-DD HH:MM", created_at, is_overdue)
+    filters  : the active filters (priority, status, q, sort); values may be None or ""
+#}
+{% set filters = filters or {} %}
+
+<section class="category-page">
+  <p><a href="/dashboard">&larr; Back to Dashboard</a></p>
+  <h1 class="category-{{ category|lower }}">{{ category }} Tasks</h1>
+
+  {# Filters are a plain GET form, so the page works without JavaScript #}
+  <form class="card" method="GET" action="/category/{{ category }}" aria-label="Filter tasks">
+    <div class="form-group">
+      <label for="q">Search</label>
+      <input type="search" id="q" name="q" value="{{ filters.get('q') or '' }}" maxlength="100">
+    </div>
+
+    <div class="form-group">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        <option value="">All</option>
+        {% for value in ['Low', 'Medium', 'High'] %}
+        <option value="{{ value }}"{% if filters.get('priority') == value %} selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All</option>
+        {% for value in ['Pending', 'In Progress', 'Completed'] %}
+        <option value="{{ value }}"{% if filters.get('status') == value %} selected{% endif %}>{{ value }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="sort">Sort by deadline</label>
+      <select id="sort" name="sort">
+        <option value="deadline_asc"{% if filters.get('sort') != 'deadline_desc' %} selected{% endif %}>Earliest first</option>
+        <option value="deadline_desc"{% if filters.get('sort') == 'deadline_desc' %} selected{% endif %}>Latest first</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+    <a class="btn btn-secondary btn-sm" href="/category/{{ category }}">Reset</a>
+  </form>
+
+  {% if tasks %}
+  <ul class="task-list" style="list-style:none; padding:0;">
+    {% for task in tasks %}
+    {# data-task-id lets the shared task JavaScript (Member 5) attach edit/complete/delete later #}
+    <li class="card task-item" data-task-id="{{ task.id }}">
+      <h2>{{ task.title }}</h2>
+
+      {% if task.description %}
+      <p>{{ task.description }}</p>
+      {% endif %}
+
+      <p>
+        <span class="badge-priority priority-{{ task.priority|lower|replace(' ', '-') }}">{{ task.priority }}</span>
+        <span class="badge-status">{{ task.status }}</span>
+        <span>Due {{ task.deadline }}</span>
+        {% if task.is_overdue %}<strong class="field-error">Overdue</strong>{% endif %}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="card empty-state">
+    <p>No {{ category|lower }} tasks match your filters.</p>
+    <p><a href="/dashboard">Go to the Dashboard</a> to add a new task.</p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

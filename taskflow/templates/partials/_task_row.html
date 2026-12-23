@@ -1,0 +1,56 @@
+{#
+_task_row.html - one row in a task list.
+Use it inside a loop that sets the variable "task" (a task object from the API contract, Section 4.4):
+<ul class="task-list">
+  {% for task in tasks %}{% include "partials/_task_row.html" %}{% endfor %}
+</ul>
+Fields used: id, title, category, priority, status, deadline, is_overdue.
+#}
+<li class="task-row{% if task.status == 'Completed' %} is-completed{% endif %}" data-task-id="{{ task.id }}">
+
+  {# Category icon: colored by category (Study, Personal, Work) #}
+  <span class="category-icon category-{{ task.category|lower }}" title="{{ task.category }}" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="round" stroke-linejoin="round">
+      {% if task.category == 'Study' %}
+      <path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z" />
+      <path d="M19 17H6a2 2 0 0 0-2 2" />
+      {% elif task.category == 'Personal' %}
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+      {% else %}
+      <rect x="3" y="7" width="18" height="13" rx="2" />
+      <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" />
+      {% endif %}
+    </svg>
+  </span>
+
+  {# Title, category name, deadline, and the Overdue label #}
+  <div class="task-main">
+    <p class="task-title">{{ task.title }}</p>
+    <p class="task-meta">
+      {{ task.category }} &middot; Due {{ task.deadline }}
+      {% if task.is_overdue and task.status != 'Completed' %}
+      &middot; <span class="label-overdue">Overdue</span>
+      {% endif %}
+    </p>
+  </div>
+
+  {# Priority = filled pill, status = outlined badge #}
+  <div class="task-badges">
+    <span class="badge-priority priority-{{ task.priority|lower }}">{{ task.priority }}</span>
+    <span class="badge-status">{{ task.status }}</span>
+  </div>
+
+  {# Actions (handled by tasks.js) #}
+  <div class="task-actions">
+    <button type="button" class="btn btn-secondary btn-sm" data-action="edit-task" data-task-id="{{ task.id }}"
+      aria-label="Edit task: {{ task.title }}">Edit</button>
+    <button type="button" class="btn btn-secondary btn-sm" data-action="delete-task" data-task-id="{{ task.id }}"
+      data-task-title="{{ task.title }}" aria-label="Delete task: {{ task.title }}">Delete</button>
+    {% if task.status != 'Completed' %}
+    <button type="button" class="btn btn-secondary btn-sm" data-action="complete-task" data-task-id="{{ task.id }}"
+      aria-label="Mark complete: {{ task.title }}">Complete</button>
+    {% endif %}
+  </div>
+</li>

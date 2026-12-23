@@ -1,0 +1,8 @@
+<form class="card" method="get" action="{{ action_url }}">
+  <label>Search title <input name="q" value="{{ filters.q|default('') }}"></label>
+  <label>Priority <select name="priority"><option value="">Any</option>{% for v in ['Low','Medium','High'] %}<option {% if filters.priority==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <label>Status <select name="status"><option value="">Any</option>{% for v in ['Pending','In Progress','Completed'] %}<option {% if filters.status==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  {% if show_category %}<label>Category <select name="category"><option value="">Any</option>{% for v in ['Study','Personal','Work'] %}<option {% if filters.category==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>{% endif %}
+  <label>Sort <select name="sort"><option value="deadline_asc" {% if filters.sort!='deadline_desc' %}selected{% endif %}>Earliest deadline</option><option value="deadline_desc" {% if filters.sort=='deadline_desc' %}selected{% endif %}>Latest deadline</option></select></label>
+  <button class="btn btn-primary" type="submit">Apply</button>
+</form>
